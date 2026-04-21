@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import axios from "axios";
-import { BookOpen, Mail, Lock, ArrowRight } from "lucide-react";
+import { BookOpen, Mail, Lock, ArrowRight, Zap } from "lucide-react";
 
 const LoginPage: React.FC = () => {
     const [email, setEmail] = useState("");
@@ -11,17 +11,14 @@ const LoginPage: React.FC = () => {
 
     const validateForm = () => {
         const newErrors: { email?: string; password?: string } = {};
-        
         if (!email) {
             newErrors.email = "Email is required";
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             newErrors.email = "Please enter a valid email address";
         }
-        
         if (!password) {
             newErrors.password = "Password is required";
         }
-        
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -29,20 +26,12 @@ const LoginPage: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setErrors({});
-        
         if (!validateForm()) return;
-        
         setIsLoading(true);
-
         try {
-            const response = await axios.post("http://127.0.0.1:8000/api/login", {
-                email,
-                password,
-            });
-
+            const response = await axios.post("http://127.0.0.1:8000/api/login", { email, password });
             const token = response.data.access_token;
             localStorage.setItem("token", token);
-
             window.location.href = "/dashboard";
         } catch (error: any) {
             const message = error.response?.data?.message || "Invalid credentials. Please try again.";
@@ -68,79 +57,383 @@ const LoginPage: React.FC = () => {
     const handleSignUp = () => window.location.href = "/register";
 
     return (
-        <div className="min-h-screen flex bg-emerald-50 w-full">
-            <main className="flex-grow flex items-center justify-center w-full p-6 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full -z-10 pointer-events-none">
-                    <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-100 blur-[120px]"></div>
-                    <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-green-100 blur-[120px]"></div>
-                </div>
+        <>
+            <style>{`
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body { font-family: 'DM Sans', sans-serif; }
 
-                <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl shadow-emerald-200/50 overflow-hidden flex flex-col lg:flex-row">
-                    <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 p-12 flex-col justify-between relative overflow-hidden">
-                        <div className="absolute inset-0 opacity-10">
-                            <div className="absolute top-10 left-10 w-40 h-40 border border-white rounded-full"></div>
-                            <div className="absolute bottom-20 right-20 w-60 h-60 border border-white rounded-full"></div>
-                            <div className="absolute top-1/2 left-1/2 w-80 h-80 border border-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-                        </div>
-                        
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-3 mb-16">
-                                <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                                    <BookOpen className="w-7 h-7 text-white" />
-                                </div>
-                                <span className="text-2xl font-bold text-white">ilearn</span>
-                            </div>
-                            
-                            <h1 className="text-4xl font-bold text-white leading-tight mb-6">
-                                Embark on Your<br/>Academic Journey
-                            </h1>
-                            <p className="text-emerald-200 text-lg leading-relaxed max-w-md">
-                                Access world-class educational resources, connect with leading academics, and unlock your full potential.
-                            </p>
-                        </div>
+                .il-root {
+                    min-height: 100vh;
+                    display: flex;
+                    background: #f9fafb;
+                    font-family: 'DM Sans', sans-serif;
+                    color: #1a1a1a;
+                }
 
-                        <div className="relative z-10 mt-16">
-                            <div className="flex gap-8">
-                                <div>
-                                    <div className="text-3xl font-bold text-white">50K+</div>
-                                    <div className="text-emerald-300 text-sm">Active Learners</div>
-                                </div>
-                                <div>
-                                    <div className="text-3xl font-bold text-white">1,200+</div>
-                                    <div className="text-emerald-300 text-sm">Courses</div>
-                                </div>
-                                <div>
-                                    <div className="text-3xl font-bold text-white">200+</div>
-                                    <div className="text-emerald-300 text-sm">Universities</div>
-                                </div>
-                            </div>
-                        </div>
+                /* Left panel */
+                .il-panel {
+                    display: none;
+                    width: 380px;
+                    flex-shrink: 0;
+                    background: #1a1a1a;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    padding: 40px 36px;
+                    position: relative;
+                    overflow: hidden;
+                }
+                @media (min-width: 1024px) { .il-panel { display: flex; } }
+
+                .il-panel-circles {
+                    position: absolute;
+                    inset: 0;
+                    pointer-events: none;
+                }
+                .il-circle {
+                    position: absolute;
+                    border-radius: 50%;
+                    border: 1px solid rgba(255,255,255,0.06);
+                }
+                .il-circle-1 { width: 300px; height: 300px; top: -80px; left: -80px; }
+                .il-circle-2 { width: 220px; height: 220px; bottom: 60px; right: -60px; }
+                .il-circle-3 { width: 160px; height: 160px; bottom: 200px; left: 40px; }
+
+                .il-logo {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    position: relative;
+                    z-index: 1;
+                }
+                .il-logo-icon {
+                    width: 32px;
+                    height: 32px;
+                    background: #fff;
+                    border-radius: 9px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .il-logo-text {
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: #fff;
+                    letter-spacing: -0.5px;
+                }
+
+                .il-panel-body {
+                    position: relative;
+                    z-index: 1;
+                }
+                .il-panel-heading {
+                    font-size: 26px;
+                    font-weight: 700;
+                    color: #fff;
+                    line-height: 1.25;
+                    letter-spacing: -0.5px;
+                    margin-bottom: 12px;
+                }
+                .il-panel-sub {
+                    font-size: 13px;
+                    color: #9ca3af;
+                    line-height: 1.6;
+                }
+
+                .il-stats {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                    position: relative;
+                    z-index: 1;
+                }
+                .il-stat-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    padding: 14px 16px;
+                    background: rgba(255,255,255,0.05);
+                    border: 1px solid rgba(255,255,255,0.08);
+                    border-radius: 12px;
+                }
+                .il-stat-icon {
+                    width: 36px;
+                    height: 36px;
+                    background: rgba(255,255,255,0.08);
+                    border-radius: 9px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                }
+                .il-stat-val {
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #fff;
+                    letter-spacing: -0.3px;
+                }
+                .il-stat-label {
+                    font-size: 11px;
+                    color: #6b7280;
+                    margin-top: 1px;
+                }
+
+                /* Right — form area */
+                .il-form-area {
+                    flex: 1;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 40px 24px;
+                }
+                .il-card {
+                    width: 100%;
+                    max-width: 420px;
+                    background: #fff;
+                    border: 1px solid #f0f0f0;
+                    border-radius: 18px;
+                    padding: 36px 32px;
+                }
+
+                /* Mobile logo */
+                .il-mobile-logo {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 28px;
+                }
+                @media (min-width: 1024px) { .il-mobile-logo { display: none; } }
+                .il-mobile-logo-icon {
+                    width: 28px;
+                    height: 28px;
+                    background: #1a1a1a;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .il-mobile-logo-text {
+                    font-size: 17px;
+                    font-weight: 700;
+                    color: #1a1a1a;
+                    letter-spacing: -0.4px;
+                }
+
+                .il-heading {
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: #1a1a1a;
+                    letter-spacing: -0.3px;
+                    margin-bottom: 4px;
+                }
+                .il-subheading {
+                    font-size: 13px;
+                    color: #9ca3af;
+                    margin-bottom: 28px;
+                }
+
+                /* Fields */
+                .il-field { margin-bottom: 16px; }
+                .il-field-top {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 6px;
+                }
+                .il-label {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #374151;
+                }
+                .il-forgot {
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #6b7280;
+                    background: none;
+                    border: none;
+                    cursor: pointer;
+                    padding: 0;
+                    font-family: 'DM Sans', sans-serif;
+                }
+                .il-forgot:hover { color: #1a1a1a; }
+
+                .il-input-wrap { position: relative; }
+                .il-input-icon {
+                    position: absolute;
+                    left: 13px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #9ca3af;
+                    pointer-events: none;
+                    display: flex;
+                }
+                .il-input {
+                    width: 100%;
+                    padding: 10px 14px 10px 38px;
+                    font-size: 13px;
+                    font-family: 'DM Sans', sans-serif;
+                    color: #1a1a1a;
+                    background: #f9fafb;
+                    border: 1.5px solid #e5e7eb;
+                    border-radius: 10px;
+                    outline: none;
+                    transition: border-color 0.15s, box-shadow 0.15s;
+                }
+                .il-input::placeholder { color: #9ca3af; }
+                .il-input:focus {
+                    border-color: #1a1a1a;
+                    background: #fff;
+                    box-shadow: 0 0 0 3px rgba(26,26,26,0.06);
+                }
+                .il-input-error {
+                    border-color: #ef4444 !important;
+                    box-shadow: 0 0 0 3px rgba(239,68,68,0.08) !important;
+                }
+                .il-error-msg {
+                    font-size: 11px;
+                    color: #ef4444;
+                    margin-top: 5px;
+                }
+
+                /* Submit */
+                .il-submit {
+                    width: 100%;
+                    background: #1a1a1a;
+                    color: #fff;
+                    border: none;
+                    border-radius: 10px;
+                    padding: 12px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    font-family: 'DM Sans', sans-serif;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    margin-top: 20px;
+                    transition: opacity 0.15s, transform 0.1s;
+                }
+                .il-submit:hover { opacity: 0.88; }
+                .il-submit:active { transform: scale(0.99); }
+                .il-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+
+                /* Divider */
+                .il-divider {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    margin: 20px 0;
+                }
+                .il-divider-line { flex: 1; height: 1px; background: #f0f0f0; }
+                .il-divider-text { font-size: 11px; color: #9ca3af; white-space: nowrap; }
+
+                /* Social */
+                .il-socials { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+                .il-social-btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    padding: 10px 14px;
+                    background: #f9fafb;
+                    border: 1.5px solid #e5e7eb;
+                    border-radius: 10px;
+                    font-size: 13px;
+                    font-weight: 500;
+                    font-family: 'DM Sans', sans-serif;
+                    color: #374151;
+                    cursor: pointer;
+                    transition: border-color 0.15s, background 0.15s;
+                }
+                .il-social-btn:hover { border-color: #1a1a1a; background: #fff; }
+                .il-social-img { width: 16px; height: 16px; object-fit: contain; }
+
+                /* Footer */
+                .il-footer {
+                    text-align: center;
+                    margin-top: 20px;
+                    font-size: 12px;
+                    color: #9ca3af;
+                }
+                .il-footer-link {
+                    color: #1a1a1a;
+                    font-weight: 600;
+                    background: none;
+                    border: none;
+                    cursor: pointer;
+                    font-family: 'DM Sans', sans-serif;
+                    font-size: 12px;
+                    margin-left: 4px;
+                    padding: 0;
+                }
+                .il-footer-link:hover { text-decoration: underline; }
+            `}</style>
+
+            <div className="il-root">
+                {/* Left Panel */}
+                <aside className="il-panel">
+                    <div className="il-panel-circles">
+                        <div className="il-circle il-circle-1" />
+                        <div className="il-circle il-circle-2" />
+                        <div className="il-circle il-circle-3" />
                     </div>
 
-                    <div className="w-full lg:w-1/2 p-10 md:p-16">
-                        <div className="lg:hidden flex items-center gap-3 mb-10">
-                            <div className="w-10 h-10 bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-xl flex items-center justify-center">
-                                <BookOpen className="w-6 h-6 text-white" />
+                    <div className="il-logo">
+                        <div className="il-logo-icon">
+                            <Zap size={15} color="#1a1a1a" strokeWidth={2.5} />
+                        </div>
+                        <span className="il-logo-text">ilearn</span>
+                    </div>
+
+                    <div className="il-panel-body">
+                        <div className="il-panel-heading">
+                            Embark on Your<br />Academic Journey
+                        </div>
+                        <p className="il-panel-sub">
+                            Access world-class educational resources, connect with leading academics, and unlock your full potential.
+                        </p>
+                    </div>
+
+                    <div className="il-stats">
+                        {[
+                            { val: "50K+", label: "Active Learners" },
+                            { val: "1,200+", label: "Courses Available" },
+                            { val: "200+", label: "Partner Universities" },
+                        ].map(({ val, label }) => (
+                            <div className="il-stat-item" key={label}>
+                                <div className="il-stat-icon">
+                                    <BookOpen size={15} color="#9ca3af" />
+                                </div>
+                                <div>
+                                    <div className="il-stat-val">{val}</div>
+                                    <div className="il-stat-label">{label}</div>
+                                </div>
                             </div>
-                            <span className="text-xl font-bold text-slate-900">ilearn</span>
+                        ))}
+                    </div>
+                </aside>
+
+                {/* Form Area */}
+                <div className="il-form-area">
+                    <div className="il-card">
+                        {/* Mobile logo */}
+                        <div className="il-mobile-logo">
+                            <div className="il-mobile-logo-icon">
+                                <Zap size={13} color="#fff" strokeWidth={2.5} />
+                            </div>
+                            <span className="il-mobile-logo-text">ilearn</span>
                         </div>
 
-                        <div className="mb-10">
-                            <h2 className="text-2xl font-bold text-slate-900 mb-2">
-                                Welcome back
-                            </h2>
-                            <p className="text-slate-500">
-                                Enter your credentials to access your account
-                            </p>
-                        </div>
+                        <div className="il-heading">Welcome back</div>
+                        <div className="il-subheading">Enter your credentials to access your account</div>
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div>
-                                <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-2">
-                                    Email Address
-                                </label>
-                                <div className="relative">
-                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                        <form onSubmit={handleSubmit}>
+                            {/* Email */}
+                            <div className="il-field">
+                                <label htmlFor="email" className="il-label">Email Address</label>
+                                <div className="il-input-wrap">
+                                    <span className="il-input-icon"><Mail size={15} /></span>
                                     <input
                                         id="email"
                                         type="email"
@@ -148,19 +441,20 @@ const LoginPage: React.FC = () => {
                                         required
                                         value={email}
                                         onChange={handleEmailChange}
-                                        className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-xl transition-all outline-none text-slate-900 placeholder:text-slate-400 ${errors.email ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500'}`}
+                                        className={`il-input${errors.email ? " il-input-error" : ""}`}
                                     />
                                 </div>
-                                {errors.email && <p className="mt-1.5 text-sm text-red-500">{errors.email}</p>}
+                                {errors.email && <p className="il-error-msg">{errors.email}</p>}
                             </div>
 
-                            <div>
-                                <div className="flex justify-between items-center mb-2">
-                                    <label htmlFor="password" className="block text-sm font-semibold text-slate-700">Password</label>
-                                    <button type="button" onClick={handleForgotPassword} className="text-sm font-medium text-emerald-600 hover:underline">Forgot password?</button>
+                            {/* Password */}
+                            <div className="il-field">
+                                <div className="il-field-top">
+                                    <label htmlFor="password" className="il-label">Password</label>
+                                    <button type="button" onClick={handleForgotPassword} className="il-forgot">Forgot password?</button>
                                 </div>
-                                <div className="relative">
-                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                                <div className="il-input-wrap">
+                                    <span className="il-input-icon"><Lock size={15} /></span>
                                     <input
                                         id="password"
                                         type="password"
@@ -168,51 +462,45 @@ const LoginPage: React.FC = () => {
                                         required
                                         value={password}
                                         onChange={handlePasswordChange}
-                                        className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-xl transition-all outline-none text-slate-900 placeholder:text-slate-400 ${errors.password ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500'}`}
+                                        className={`il-input${errors.password ? " il-input-error" : ""}`}
                                     />
                                 </div>
-                                {errors.password && <p className="mt-1.5 text-sm text-red-500">{errors.password}</p>}
+                                {errors.password && <p className="il-error-msg">{errors.password}</p>}
                             </div>
 
-                            <button
-                                type="submit"
-                                disabled={isLoading}
-                                className={`w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-emerald-600/25 active:scale-[0.98] flex items-center justify-center gap-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            >
-                                {isLoading ? "Signing In..." : "Sign In"}
-                                {!isLoading && <ArrowRight className="w-5 h-5" />}
+                            <button type="submit" disabled={isLoading} className="il-submit">
+                                {isLoading ? "Signing in…" : "Sign In"}
+                                {!isLoading && <ArrowRight size={15} />}
                             </button>
                         </form>
 
-                        <div className="relative my-8">
-                            <div className="absolute inset-0 flex items-center">
-                                <div className="w-full border-t border-slate-200"></div>
-                            </div>
-                            <div className="relative flex justify-center text-sm">
-                                <span className="px-4 bg-white text-slate-500">Or continue with</span>
-                            </div>
+                        <div className="il-divider">
+                            <div className="il-divider-line" />
+                            <span className="il-divider-text">Or continue with</span>
+                            <div className="il-divider-line" />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <button onClick={handleGoogleLogin} className="flex items-center justify-center gap-3 px-4 py-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium rounded-xl transition-all">
-                                <img alt="Google logo" className="w-5 h-5" src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" />
-                                <span>Google</span>
+                        <div className="il-socials">
+                            <button onClick={handleGoogleLogin} className="il-social-btn">
+                                <img alt="Google" className="il-social-img" src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" />
+                                Google
                             </button>
-                            <button onClick={handleLinkedInLogin} className="flex items-center justify-center gap-3 px-4 py-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium rounded-xl transition-all">
-                                <svg className="w-5 h-5 text-[#0077b5]" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
+                            <button onClick={handleLinkedInLogin} className="il-social-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#0077b5">
+                                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                                 </svg>
-                                <span>LinkedIn</span>
+                                LinkedIn
                             </button>
                         </div>
 
-                        <div className="mt-8 text-center">
-                            <p className="text-slate-500">New to ilearn? <button onClick={handleSignUp} className="text-emerald-600 font-semibold hover:underline ml-1">Create an account</button></p>
+                        <div className="il-footer">
+                            New to ilearn?
+                            <button onClick={handleSignUp} className="il-footer-link">Create an account</button>
                         </div>
                     </div>
                 </div>
-            </main>
-        </div>
+            </div>
+        </>
     );
 };
 

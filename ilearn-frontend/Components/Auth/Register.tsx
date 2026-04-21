@@ -1,9 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import axios from "axios";
-import { BookOpen, User, Mail, Lock, ArrowRight } from "lucide-react";
+import { User, Mail, Lock, ArrowRight, Zap, BookOpen } from "lucide-react";
 
-const SignupPage: React.FC = () => {
+const Register: React.FC = () => {
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -13,23 +13,17 @@ const SignupPage: React.FC = () => {
 
     const validateForm = () => {
         const newErrors: { name?: string; email?: string; password?: string } = {};
-        
-        if (!fullName.trim()) {
-            newErrors.name = "Full name is required";
-        }
-        
+        if (!fullName.trim()) newErrors.name = "Full name is required";
         if (!email) {
             newErrors.email = "Email is required";
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             newErrors.email = "Please enter a valid email address";
         }
-        
         if (!password) {
             newErrors.password = "Password is required";
         } else if (password.length < 8) {
             newErrors.password = "Password must be at least 8 characters";
         }
-        
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -37,11 +31,8 @@ const SignupPage: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setErrors({});
-        
         if (!validateForm()) return;
-        
         setIsLoading(true);
-
         try {
             const response = await axios.post("http://127.0.0.1:8000/api/register", {
                 name: fullName,
@@ -49,10 +40,8 @@ const SignupPage: React.FC = () => {
                 password,
                 role,
             });
-
             const token = response.data.access_token;
             localStorage.setItem("token", token);
-
             window.location.href = "/dashboard";
         } catch (error: any) {
             const message = error.response?.data?.message || "Registration failed. Please try again.";
@@ -69,160 +58,342 @@ const SignupPage: React.FC = () => {
     const handleLogin = () => window.location.href = "/login";
 
     return (
-        <div className="min-h-screen flex bg-emerald-50 w-full">
-            <main className="flex-grow flex items-center justify-center w-full p-6 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full -z-10 pointer-events-none">
-                    <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-100 blur-[120px]"></div>
-                    <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-green-100 blur-[120px]"></div>
-                </div>
+        <>
+            <style>{`
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+                * { box-sizing: border-box; margin: 0; padding: 0; }
 
-                <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl shadow-emerald-200/50 overflow-hidden flex flex-col lg:flex-row">
-                    <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 p-12 flex-col justify-between relative overflow-hidden">
-                        <div className="absolute inset-0 opacity-10">
-                            <div className="absolute top-10 left-10 w-40 h-40 border border-white rounded-full"></div>
-                            <div className="absolute bottom-20 right-20 w-60 h-60 border border-white rounded-full"></div>
-                            <div className="absolute top-1/2 left-1/2 w-80 h-80 border border-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-                        </div>
-                        
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-3 mb-16">
-                                <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                                    <BookOpen className="w-7 h-7 text-white" />
-                                </div>
-                                <span className="text-2xl font-bold text-white">ilearn</span>
-                            </div>
-                            <h1 className="text-4xl font-bold text-white leading-tight mb-6">
-                                Join Our<br/>Academic Community
-                            </h1>
-                            <p className="text-emerald-200 text-lg leading-relaxed max-w-md">
-                                Start your journey today and gain access to thousands of courses.
-                            </p>
-                        </div>
+                .sg-root {
+                    min-height: 100vh;
+                    display: flex;
+                    background: #f9fafb;
+                    font-family: 'DM Sans', sans-serif;
+                    color: #1a1a1a;
+                }
 
-                        <div className="relative z-10 mt-16">
-                            <div className="flex gap-8">
-                                <div>
-                                    <div className="text-3xl font-bold text-white">50K+</div>
-                                    <div className="text-emerald-300 text-sm">Active Learners</div>
-                                </div>
-                                <div>
-                                    <div className="text-3xl font-bold text-white">1,200+</div>
-                                    <div className="text-emerald-300 text-sm">Courses</div>
-                                </div>
-                                <div>
-                                    <div className="text-3xl font-bold text-white">200+</div>
-                                    <div className="text-emerald-300 text-sm">Universities</div>
-                                </div>
-                            </div>
-                        </div>
+                /* Left panel */
+                .sg-panel {
+                    display: none;
+                    width: 380px;
+                    flex-shrink: 0;
+                    background: #1a1a1a;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    padding: 40px 36px;
+                    position: relative;
+                    overflow: hidden;
+                }
+                @media (min-width: 1024px) { .sg-panel { display: flex; } }
+
+                .sg-panel-circles { position: absolute; inset: 0; pointer-events: none; }
+                .sg-circle {
+                    position: absolute;
+                    border-radius: 50%;
+                    border: 1px solid rgba(255,255,255,0.06);
+                }
+                .sg-circle-1 { width: 300px; height: 300px; top: -80px; left: -80px; }
+                .sg-circle-2 { width: 220px; height: 220px; bottom: 60px; right: -60px; }
+                .sg-circle-3 { width: 160px; height: 160px; bottom: 200px; left: 40px; }
+
+                .sg-logo {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    position: relative;
+                    z-index: 1;
+                }
+                .sg-logo-icon {
+                    width: 32px; height: 32px;
+                    background: #fff;
+                    border-radius: 9px;
+                    display: flex; align-items: center; justify-content: center;
+                }
+                .sg-logo-text {
+                    font-size: 20px; font-weight: 700;
+                    color: #fff; letter-spacing: -0.5px;
+                }
+
+                .sg-panel-body { position: relative; z-index: 1; }
+                .sg-panel-heading {
+                    font-size: 26px; font-weight: 700;
+                    color: #fff; line-height: 1.25;
+                    letter-spacing: -0.5px; margin-bottom: 12px;
+                }
+                .sg-panel-sub { font-size: 13px; color: #9ca3af; line-height: 1.6; }
+
+                .sg-stats { display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+                .sg-stat-item {
+                    display: flex; align-items: center; gap: 14px;
+                    padding: 14px 16px;
+                    background: rgba(255,255,255,0.05);
+                    border: 1px solid rgba(255,255,255,0.08);
+                    border-radius: 12px;
+                }
+                .sg-stat-icon {
+                    width: 36px; height: 36px;
+                    background: rgba(255,255,255,0.08);
+                    border-radius: 9px;
+                    display: flex; align-items: center; justify-content: center;
+                    flex-shrink: 0;
+                }
+                .sg-stat-val { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+                .sg-stat-label { font-size: 11px; color: #6b7280; margin-top: 1px; }
+
+                /* Form area */
+                .sg-form-area {
+                    flex: 1;
+                    display: flex; align-items: center; justify-content: center;
+                    padding: 40px 24px;
+                    overflow-y: auto;
+                }
+                .sg-card {
+                    width: 100%; max-width: 420px;
+                    background: #fff;
+                    border: 1px solid #f0f0f0;
+                    border-radius: 18px;
+                    padding: 36px 32px;
+                }
+
+                /* Mobile logo */
+                .sg-mobile-logo {
+                    display: flex; align-items: center; gap: 8px;
+                    margin-bottom: 28px;
+                }
+                @media (min-width: 1024px) { .sg-mobile-logo { display: none; } }
+                .sg-mobile-logo-icon {
+                    width: 28px; height: 28px;
+                    background: #1a1a1a; border-radius: 8px;
+                    display: flex; align-items: center; justify-content: center;
+                }
+                .sg-mobile-logo-text { font-size: 17px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.4px; }
+
+                .sg-heading { font-size: 20px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.3px; margin-bottom: 4px; }
+                .sg-subheading { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
+
+                /* Fields */
+                .sg-field { margin-bottom: 14px; }
+                .sg-label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 6px; }
+                .sg-input-wrap { position: relative; }
+                .sg-input-icon {
+                    position: absolute; left: 13px; top: 50%;
+                    transform: translateY(-50%);
+                    color: #9ca3af; pointer-events: none; display: flex;
+                }
+                .sg-input {
+                    width: 100%;
+                    padding: 10px 14px 10px 38px;
+                    font-size: 13px; font-family: 'DM Sans', sans-serif;
+                    color: #1a1a1a; background: #f9fafb;
+                    border: 1.5px solid #e5e7eb;
+                    border-radius: 10px; outline: none;
+                    transition: border-color 0.15s, box-shadow 0.15s;
+                }
+                .sg-input::placeholder { color: #9ca3af; }
+                .sg-input:focus {
+                    border-color: #1a1a1a; background: #fff;
+                    box-shadow: 0 0 0 3px rgba(26,26,26,0.06);
+                }
+                .sg-input-error {
+                    border-color: #ef4444 !important;
+                    box-shadow: 0 0 0 3px rgba(239,68,68,0.08) !important;
+                }
+                .sg-error-msg { font-size: 11px; color: #ef4444; margin-top: 5px; }
+
+                /* Role toggle */
+                .sg-role-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 8px; display: block; }
+                .sg-role-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+                .sg-role-btn {
+                    padding: 10px 14px;
+                    font-size: 13px; font-weight: 500;
+                    font-family: 'DM Sans', sans-serif;
+                    border-radius: 10px;
+                    border: 1.5px solid #e5e7eb;
+                    background: #f9fafb;
+                    color: #6b7280;
+                    cursor: pointer;
+                    transition: all 0.15s;
+                }
+                .sg-role-btn:hover { border-color: #1a1a1a; color: #1a1a1a; }
+                .sg-role-btn-active {
+                    border-color: #1a1a1a !important;
+                    background: #1a1a1a !important;
+                    color: #fff !important;
+                }
+
+                /* Submit */
+                .sg-submit {
+                    width: 100%;
+                    background: #1a1a1a; color: #fff;
+                    border: none; border-radius: 10px;
+                    padding: 12px;
+                    font-size: 13px; font-weight: 600;
+                    font-family: 'DM Sans', sans-serif;
+                    cursor: pointer;
+                    display: flex; align-items: center; justify-content: center; gap: 8px;
+                    margin-top: 6px;
+                    transition: opacity 0.15s, transform 0.1s;
+                }
+                .sg-submit:hover { opacity: 0.88; }
+                .sg-submit:active { transform: scale(0.99); }
+                .sg-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+
+                /* Footer */
+                .sg-footer { text-align: center; margin-top: 20px; font-size: 12px; color: #9ca3af; }
+                .sg-footer-link {
+                    color: #1a1a1a; font-weight: 600;
+                    background: none; border: none; cursor: pointer;
+                    font-family: 'DM Sans', sans-serif; font-size: 12px;
+                    margin-left: 4px; padding: 0;
+                }
+                .sg-footer-link:hover { text-decoration: underline; }
+            `}</style>
+
+            <div className="sg-root">
+                {/* Left Panel */}
+                <aside className="sg-panel">
+                    <div className="sg-panel-circles">
+                        <div className="sg-circle sg-circle-1" />
+                        <div className="sg-circle sg-circle-2" />
+                        <div className="sg-circle sg-circle-3" />
                     </div>
 
-                    <div className="w-full lg:w-1/2 p-10 md:p-16">
-                        <div className="lg:hidden flex items-center gap-3 mb-10">
-                            <div className="w-10 h-10 bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-xl flex items-center justify-center">
-                                <BookOpen className="w-6 h-6 text-white" />
+                    <div className="sg-logo">
+                        <div className="sg-logo-icon">
+                            <Zap size={15} color="#1a1a1a" strokeWidth={2.5} />
+                        </div>
+                        <span className="sg-logo-text">ilearn</span>
+                    </div>
+
+                    <div className="sg-panel-body">
+                        <div className="sg-panel-heading">
+                            Join Our<br />Academic Community
+                        </div>
+                        <p className="sg-panel-sub">
+                            Start your journey today and gain access to thousands of courses taught by world-class instructors.
+                        </p>
+                    </div>
+
+                    <div className="sg-stats">
+                        {[
+                            { val: "50K+", label: "Active Learners" },
+                            { val: "1,200+", label: "Courses Available" },
+                            { val: "200+", label: "Partner Universities" },
+                        ].map(({ val, label }) => (
+                            <div className="sg-stat-item" key={label}>
+                                <div className="sg-stat-icon">
+                                    <BookOpen size={15} color="#9ca3af" />
+                                </div>
+                                <div>
+                                    <div className="sg-stat-val">{val}</div>
+                                    <div className="sg-stat-label">{label}</div>
+                                </div>
                             </div>
-                            <span className="text-xl font-bold text-slate-900">ilearn</span>
+                        ))}
+                    </div>
+                </aside>
+
+                {/* Form Area */}
+                <div className="sg-form-area">
+                    <div className="sg-card">
+                        {/* Mobile logo */}
+                        <div className="sg-mobile-logo">
+                            <div className="sg-mobile-logo-icon">
+                                <Zap size={13} color="#fff" strokeWidth={2.5} />
+                            </div>
+                            <span className="sg-mobile-logo-text">ilearn</span>
                         </div>
 
-                        <h2 className="text-2xl font-bold text-slate-900 mb-2">Create Account</h2>
-                        <p className="text-slate-500 mb-8">Join thousands of learners worldwide</p>
+                        <div className="sg-heading">Create Account</div>
+                        <div className="sg-subheading">Join thousands of learners worldwide</div>
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Full Name</label>
-                                <div className="relative">
-                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                                    <input 
-                                        type="text" 
-                                        placeholder="John Doe" 
-                                        value={fullName} 
+                        <form onSubmit={handleSubmit}>
+                            {/* Full Name */}
+                            <div className="sg-field">
+                                <label className="sg-label">Full Name</label>
+                                <div className="sg-input-wrap">
+                                    <span className="sg-input-icon"><User size={15} /></span>
+                                    <input
+                                        type="text"
+                                        placeholder="John Doe"
+                                        value={fullName}
                                         onChange={(e) => { setFullName(e.target.value); if (errors.name) setErrors(prev => ({ ...prev, name: undefined })); }}
-                                        className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-xl transition-all outline-none text-slate-900 placeholder:text-slate-400 ${errors.name ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500'}`}
-                                        required 
+                                        className={`sg-input${errors.name ? " sg-input-error" : ""}`}
+                                        required
                                     />
                                 </div>
-                                {errors.name && <p className="mt-1.5 text-sm text-red-500">{errors.name}</p>}
+                                {errors.name && <p className="sg-error-msg">{errors.name}</p>}
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
-                                <div className="relative">
-                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                                    <input 
-                                        type="email" 
-                                        placeholder="name@university.edu" 
-                                        value={email} 
+                            {/* Email */}
+                            <div className="sg-field">
+                                <label className="sg-label">Email Address</label>
+                                <div className="sg-input-wrap">
+                                    <span className="sg-input-icon"><Mail size={15} /></span>
+                                    <input
+                                        type="email"
+                                        placeholder="name@university.edu"
+                                        value={email}
                                         onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors(prev => ({ ...prev, email: undefined })); }}
-                                        className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-xl transition-all outline-none text-slate-900 placeholder:text-slate-400 ${errors.email ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500'}`}
-                                        required 
+                                        className={`sg-input${errors.email ? " sg-input-error" : ""}`}
+                                        required
                                     />
                                 </div>
-                                {errors.email && <p className="mt-1.5 text-sm text-red-500">{errors.email}</p>}
+                                {errors.email && <p className="sg-error-msg">{errors.email}</p>}
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-                                <div className="relative">
-                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                                    <input 
-                                        type="password" 
-                                        placeholder="••••••••" 
-                                        value={password} 
+                            {/* Password */}
+                            <div className="sg-field">
+                                <label className="sg-label">Password</label>
+                                <div className="sg-input-wrap">
+                                    <span className="sg-input-icon"><Lock size={15} /></span>
+                                    <input
+                                        type="password"
+                                        placeholder="••••••••"
+                                        value={password}
                                         onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors(prev => ({ ...prev, password: undefined })); }}
-                                        className={`w-full pl-12 pr-4 py-3.5 bg-slate-50 border rounded-xl transition-all outline-none text-slate-900 placeholder:text-slate-400 ${errors.password ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500'}`}
-                                        required 
+                                        className={`sg-input${errors.password ? " sg-input-error" : ""}`}
+                                        required
                                     />
                                 </div>
-                                {errors.password && <p className="mt-1.5 text-sm text-red-500">{errors.password}</p>}
+                                {errors.password && <p className="sg-error-msg">{errors.password}</p>}
                             </div>
 
+                            {/* Role */}
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-3">I am a</label>
-                                <div className="flex gap-4">
+                                <span className="sg-role-label">I am a</span>
+                                <div className="sg-role-group">
                                     <button
                                         type="button"
                                         onClick={() => setRole("student")}
-                                        className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all font-medium ${
-                                            role === "student" 
-                                            ? "border-emerald-600 bg-emerald-50 text-emerald-700" 
-                                            : "border-slate-200 text-slate-600 hover:border-slate-300"
-                                        }`}
+                                        className={`sg-role-btn${role === "student" ? " sg-role-btn-active" : ""}`}
                                     >
                                         Student
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setRole("instructor")}
-                                        className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all font-medium ${
-                                            role === "instructor" 
-                                            ? "border-emerald-600 bg-emerald-50 text-emerald-700" 
-                                            : "border-slate-200 text-slate-600 hover:border-slate-300"
-                                        }`}
+                                        className={`sg-role-btn${role === "instructor" ? " sg-role-btn-active" : ""}`}
                                     >
                                         Instructor
                                     </button>
                                 </div>
                             </div>
 
-                            <button 
-                                type="submit" 
-                                disabled={isLoading}
-                                className={`w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-emerald-600/25 active:scale-[0.98] flex items-center justify-center gap-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            >
-                                {isLoading ? "Creating Account..." : "Create Account"}
-                                {!isLoading && <ArrowRight className="w-5 h-5" />}
+                            <button type="submit" disabled={isLoading} className="sg-submit">
+                                {isLoading ? "Creating Account…" : "Create Account"}
+                                {!isLoading && <ArrowRight size={15} />}
                             </button>
                         </form>
 
-                        <div className="mt-8 text-center">
-                            <p className="text-slate-500">Already have an account? <button onClick={handleLogin} className="text-emerald-600 font-semibold hover:underline ml-1">Sign in</button></p>
+                        <div className="sg-footer">
+                            Already have an account?
+                            <button onClick={handleLogin} className="sg-footer-link">Sign in</button>
                         </div>
                     </div>
                 </div>
-            </main>
-        </div>
+            </div>
+        </>
     );
 };
 
-export default SignupPage;
+export default Register;
