@@ -22,8 +22,6 @@ import {
 } from "lucide-react";
 import api from "../lib/axios";
 
-const user = { name: "Adaeze Okafor", avatar: "AO", role: "Full-Stack Learner", streak: 14 };
-
 const stats = [
     { label: "Courses Enrolled", value: 8, icon: BookOpen },
     { label: "Hours Learned", value: "124h", icon: Clock },
@@ -53,6 +51,7 @@ export const Dashboard = () => {
     const [recommendedCourses, setRecommendedCourses] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [completingLesson, setCompletingLesson] = useState<number | null>(null);
+    const [user, setUser] = useState<any>(null);
     const completedGoals = goals.filter((g) => g.done).length;
 
     const refreshDashboard = async () => {
@@ -76,12 +75,14 @@ export const Dashboard = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [dashboardRes, recommendedRes] = await Promise.all([
+                const [dashboardRes, recommendedRes, userRes] = await Promise.all([
                     api.get('/dashboard'),
                     api.get('/courses/recommended'),
+                    api.get('/user'),
                 ]);
                 setDashboardData(dashboardRes.data);
                 setRecommendedCourses(recommendedRes.data);
+                setUser(userRes.data);
             } catch (error) {
                 console.error('Failed to fetch data:', error);
             } finally {
@@ -120,10 +121,10 @@ export const Dashboard = () => {
                 </div>
 
                 <div className="flex items-center gap-2.5 p-2.5 bg-[#fdfdfd] rounded-[10px] mb-3">
-                    <div className="w-[34px] h-[34px] bg-[#1a1a1a] text-white rounded-[10px] flex items-center justify-center text-[11px] font-bold shrink-0">{user.avatar}</div>
+                    <div className="w-[34px] h-[34px] bg-[#1a1a1a] text-white rounded-[10px] flex items-center justify-center text-[11px] font-bold shrink-0">{user?.name?.charAt(0)}</div>
                     <div>
-                        <div className="text-[13px] font-semibold leading-[1.2]">{user.name}</div>
-                        <div className="text-[11px] text-[#9ca3af] mt-[1px]">{user.role}</div>
+                        <div className="text-[13px] font-semibold leading-[1.2]">{user?.name}</div>
+                        <div className="text-[11px] text-[#9ca3af] mt-[1px]">{user?.role === 'instructor' ? 'Instructor' : 'Full-Stack Learner'}</div>
                     </div>
                 </div>
 
@@ -149,7 +150,7 @@ export const Dashboard = () => {
             <main className="flex-1 flex flex-col w-full overflow-x-hidden">
                 <header className="flex items-center justify-between p-[20px_28px] bg-[#fdfdfd] border-b border-[#f0f0f0]">
                     <div>
-                        <div className="text-[17px] font-bold tracking-[-0.2px]">Good morning, Adaeze 👋</div>
+                        <div className="text-[17px] font-bold tracking-[-0.2px]">Good morning, {user?.name?.split(' ')[0]} 👋</div>
                         <div className="hidden sm:block text-[13px] text-[#6b7280] mt-[2px]">You have 3 lessons to continue today.</div>
                     </div>
                     <div className="flex items-center gap-2.5">
