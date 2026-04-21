@@ -42,15 +42,17 @@ class DashboardController extends Controller
             ->where('ce.user_id', $user->id)
             ->whereBetween('ce.progress_percent', [1, 99])
             ->select(
+                'c.id as course_id',
                 'c.title',
                 'u.name as instructor_name',
                 'c.category',
                 'c.rating',
                 'ce.progress_percent',
+                DB::raw('MIN(l.id) as next_lesson_id'),
                 DB::raw('MIN(l.title) as next_lesson_title'),
                 DB::raw('MIN(l.duration_seconds) as next_lesson_duration')
             )
-            ->groupBy('ce.id', 'c.title', 'u.name', 'c.category', 'c.rating', 'ce.progress_percent')
+            ->groupBy('ce.id', 'c.id', 'c.title', 'u.name', 'c.category', 'c.rating', 'ce.progress_percent')
             ->get();
 
         $streak = DB::table('user_streaks')
