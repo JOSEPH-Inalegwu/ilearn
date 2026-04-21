@@ -65,11 +65,11 @@ const LoginPage: React.FC = () => {
     const handleGoogleLogin = () => console.log("Google login clicked");
     const handleLinkedInLogin = () => console.log("LinkedIn login clicked");
     const handleForgotPassword = () => console.log("Forgot password clicked");
-    const handleSignUp = () => console.log("Sign up clicked");
+    const handleSignUp = () => window.location.href = "/register";
 
     return (
         <div className="min-h-screen flex bg-emerald-50 w-full">
-            <main className="flex-grow flex items-center justify-center w-full px-6 py-12 relative overflow-hidden">
+            <main className="flex-grow flex items-center justify-center w-full p-6 relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-full -z-10 pointer-events-none">
                     <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-100 blur-[120px]"></div>
                     <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-green-100 blur-[120px]"></div>
