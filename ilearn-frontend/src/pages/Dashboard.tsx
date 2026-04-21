@@ -1,26 +1,15 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import {
     BookOpen,
-    LayoutDashboard,
     TrendingUp,
     Award,
     Clock,
     Search,
     Bell,
-    ChevronRight,
-    Play,
-    Star,
-    Flame,
-    CheckCircle2,
-    Circle,
-    BarChart2,
-    Settings,
-    LogOut,
-    BookMarked,
-    Zap,
 } from "lucide-react";
 import api from "../lib/axios";
+import { Sidebar } from "../components/Sidebar";
+import { useAuth } from "../context/AuthContext";
 
 const stats = [
     { label: "Courses Enrolled", value: 8, icon: BookOpen },
@@ -29,60 +18,17 @@ const stats = [
     { label: "Avg. Score", value: "91%", icon: TrendingUp },
 ];
 
-const goals = [
-    { label: "Complete React course", done: false },
-    { label: "Finish Node.js Module 5", done: true },
-    { label: "Take quiz on APIs", done: true },
-    { label: "Practice 3 coding exercises", done: false },
-];
-
-const navItems = [
-    { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
-    { icon: BookOpen, label: "My Courses", path: "/courses" },
-    { icon: BarChart2, label: "Progress", path: "/progress" },
-    { icon: BookMarked, label: "Saved", path: "/saved" },
-    { icon: Award, label: "Certificates", path: "/certificates" },
-    { icon: Settings, label: "Settings", path: "/settings" },
-];
-
 export const Dashboard = () => {
+    const { user } = useAuth();
     const [activeNav, setActiveNav] = useState("Dashboard");
     const [dashboardData, setDashboardData] = useState<any>(null);
-    const [recommendedCourses, setRecommendedCourses] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [completingLesson, setCompletingLesson] = useState<number | null>(null);
-    const [user, setUser] = useState<any>(null);
-    const completedGoals = goals.filter((g) => g.done).length;
-
-    const refreshDashboard = async () => {
-        const res = await api.get('/dashboard');
-        setDashboardData(res.data);
-    };
-
-    const handleResume = async (lessonId: number) => {
-        if (!lessonId) return;
-        setCompletingLesson(lessonId);
-        try {
-            await api.post(`/lessons/${lessonId}/complete`);
-            await refreshDashboard();
-        } catch (error) {
-            console.error('Failed to complete lesson:', error);
-        } finally {
-            setCompletingLesson(null);
-        }
-    };
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [dashboardRes, recommendedRes, userRes] = await Promise.all([
-                    api.get('/dashboard'),
-                    api.get('/courses/recommended'),
-                    api.get('/user'),
-                ]);
-                setDashboardData(dashboardRes.data);
-                setRecommendedCourses(recommendedRes.data);
-                setUser(userRes.data);
+                const res = await api.get('/dashboard');
+                setDashboardData(res.data);
             } catch (error) {
                 console.error('Failed to fetch data:', error);
             } finally {
@@ -100,52 +46,21 @@ export const Dashboard = () => {
     ] : stats;
 
     const inProgressData = dashboardData?.in_progress || [];
-    const streakData = dashboardData?.streak?.current_streak || 0;
 
     if (loading) {
         return (
-            <div className="flex h-screen bg-[#fdfdfd] font-['DM_Sans',sans-serif] text-[#1a1a1a] overflow-hidden items-center justify-center">
-                <div className="text-[14px] text-[#6b7280]">Loading...</div>
+            <div className="min-h-screen bg-[#fdfdfd] font-['DM_Sans',sans-serif] text-[#1a1a1a] flex">
+                <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="text-[14px] text-[#6b7280]">Loading...</div>
+                </div>
             </div>
         );
     }
 
     return (
         <div className="min-h-screen bg-[#fdfdfd] font-['DM_Sans',sans-serif] text-[#1a1a1a] flex">
-            <aside className="hidden md:flex w-[220px] bg-[#fdfdfd] border-r border-[#e5e7eb] flex-col p-6 shrink-0">
-                <div className="flex items-center gap-2 mb-7 pl-1">
-                    <div className="w-[26px] h-[26px] bg-[#1a1a1a] rounded-[7px] flex items-center justify-center">
-                        <Zap size={16} className="text-white" />
-                    </div>
-                    <span className="text-lg font-bold">ilearn</span>
-                </div>
-
-                <div className="flex items-center gap-2.5 p-2.5 bg-[#fdfdfd] rounded-[10px] mb-3">
-                    <div className="w-[34px] h-[34px] bg-[#1a1a1a] text-white rounded-[10px] flex items-center justify-center text-[11px] font-bold shrink-0">{user?.name?.charAt(0)}</div>
-                    <div>
-                        <div className="text-[13px] font-semibold leading-[1.2]">{user?.name}</div>
-                        <div className="text-[11px] text-[#9ca3af] mt-[1px]">{user?.role === 'instructor' ? 'Instructor' : 'Full-Stack Learner'}</div>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 bg-[#fff7ed] rounded-[8px] p-[6px_10px] mb-5">
-                    <Flame size={14} className="text-[#f97316]" />
-                    <span className="text-[11px] text-[#ea580c] font-medium">{streakData}-day streak</span>
-                </div>
-
-                <nav className="flex flex-col gap-0.5 flex-1">
-                    {navItems.map(({ icon: Icon, label, path }) => (
-                        <Link key={label} to={path} onClick={() => setActiveNav(label)} className={`flex items-center gap-2.5 p-[8px_10px] rounded-[8px] text-[13px] border-none bg-transparent cursor-pointer transition-[background] ${activeNav === label ? 'bg-[#f3f4f6] font-semibold' : 'text-[#9ca3af]'}`}>
-                            <Icon size={16} strokeWidth={activeNav === label ? 2.5 : 2} className={activeNav === label ? 'text-[#1a1a1a]' : 'text-[#9ca3af]'} />
-                            <span className={activeNav === label ? 'text-[#1a1a1a]' : 'text-[#9ca3af]'}>{label}</span>
-                        </Link>
-                    ))}
-                </nav>
-
-                <button className="flex items-center gap-2 p-[8px_10px] border-none bg-transparent cursor-pointer mt-2 text-[#9ca3af] text-[13px]">
-                    <LogOut size={15} /> Log out
-                </button>
-            </aside>
+            <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
 
             <main className="flex-1 flex flex-col w-full overflow-x-hidden">
                 <header className="flex items-center justify-between p-[20px_28px] bg-[#fdfdfd] border-b border-[#f0f0f0]">

@@ -1,42 +1,14 @@
 import { useState } from "react";
-import { BookOpen, LayoutDashboard, Settings, User, LogOut, Search, Bell, Zap, Save } from "lucide-react";
+import { Bell, Save } from "lucide-react";
+import { Sidebar } from "../components/Sidebar";
 
 export const SettingsPage = () => {
     const [activeNav, setActiveNav] = useState("Settings");
 
-    const navItems = [
-        { icon: LayoutDashboard, label: "Dashboard" },
-        { icon: BookOpen, label: "My Courses" },
-        { icon: User, label: "Profile" },
-        { icon: Settings, label: "Settings" },
-    ];
-
     return (
         <div className="min-h-screen bg-[#fdfdfd] font-['DM_Sans',sans-serif] text-[#1a1a1a] flex">
-            {/* Sidebar */}
-            <aside className="hidden md:flex w-[220px] bg-[#fdfdfd] border-r border-[#e5e7eb] flex-col p-6 shrink-0">
-                <div className="flex items-center gap-2 mb-7 pl-1">
-                    <div className="w-[26px] h-[26px] bg-[#1a1a1a] rounded-[7px] flex items-center justify-center">
-                        <Zap size={16} className="text-white" />
-                    </div>
-                    <span className="text-lg font-bold">ilearn</span>
-                </div>
+            <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
 
-                <nav className="flex flex-col gap-0.5 flex-1">
-                    {navItems.map(({ icon: Icon, label }) => (
-                        <button key={label} onClick={() => setActiveNav(label)} className={`flex items-center gap-2.5 p-[8px_10px] rounded-[8px] text-[13px] border-none bg-transparent cursor-pointer transition-[background] ${activeNav === label ? 'bg-[#f3f4f6] font-semibold' : 'text-[#9ca3af]'}`}>
-                            <Icon size={16} strokeWidth={activeNav === label ? 2.5 : 2} className={activeNav === label ? 'text-[#1a1a1a]' : 'text-[#9ca3af]'} />
-                            <span className={activeNav === label ? 'text-[#1a1a1a]' : 'text-[#9ca3af]'}>{label}</span>
-                        </button>
-                    ))}
-                </nav>
-
-                <button className="flex items-center gap-2 p-[8px_10px] border-none bg-transparent cursor-pointer mt-2 text-[#9ca3af] text-[13px]">
-                    <LogOut size={15} /> Log out
-                </button>
-            </aside>
-
-            {/* Main Content */}
             <main className="flex-1 flex flex-col w-full overflow-x-hidden">
                 <header className="flex items-center justify-between p-[20px_28px] bg-[#fdfdfd] border-b border-[#f0f0f0]">
                     <h1 className="text-[17px] font-bold">Settings</h1>
