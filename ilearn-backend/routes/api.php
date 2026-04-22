@@ -12,6 +12,8 @@ Route::get('/courses', function () {
     return Course::all();
 });
 
+Route::get('/courses/all', [CourseController::class, 'all']);
+
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::post('/register', [AuthController::class, 'register']);

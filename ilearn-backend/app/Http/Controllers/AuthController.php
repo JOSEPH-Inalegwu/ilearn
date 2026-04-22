@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -52,6 +53,19 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
             'role' => $request->role,
         ]);
+
+        // Auto-enroll in first 4 courses
+        $courseIds = DB::table('courses')->limit(4)->pluck('id');
+        foreach ($courseIds as $courseId) {
+            DB::table('course_enrollments')->insert([
+                'user_id' => $user->id,
+                'course_id' => $courseId,
+                'progress_percent' => 0,
+                'enrolled_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
         $token = $user->createToken('auth_token')->plainTextToken;
 

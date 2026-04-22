@@ -7,6 +7,29 @@ use Illuminate\Support\Facades\DB;
 
 class CourseController extends Controller
 {
+    public function all(Request $request)
+    {
+        $courses = DB::table('courses as c')
+            ->join('users as u', 'c.instructor_id', '=', 'u.id')
+            ->orderByDesc('c.rating')
+            ->select(
+                'c.id',
+                'c.title',
+                'c.description',
+                'c.category',
+                'c.rating',
+                'c.thumbnail',
+                'c.price',
+                'c.is_free',
+                'c.total_students',
+                'c.duration',
+                'u.name as instructor_name'
+            )
+            ->get();
+
+        return response()->json($courses);
+    }
+
     public function enrolled(Request $request)
     {
         $user = $request->user();

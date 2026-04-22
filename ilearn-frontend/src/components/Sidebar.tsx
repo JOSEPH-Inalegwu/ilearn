@@ -18,7 +18,7 @@ interface SidebarProps {
 
 const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
-    { icon: BookOpen, label: "My Courses", path: "/courses" },
+    { icon: BookOpen, label: "All Courses", path: "/courses" },
     { icon: BarChart2, label: "Progress", path: "/progress" },
     { icon: BookMarked, label: "Saved", path: "/saved" },
     { icon: Award, label: "Certificates", path: "/certificates" },
@@ -28,7 +28,7 @@ const navItems = [
 export const Sidebar = ({ activeNav, setActiveNav }: SidebarProps) => {
     const { user } = useAuth();
     return (
-        <aside className="hidden md:flex w-[220px] bg-[#fdfdfd] border-r border-[#e5e7eb] flex-col p-6 shrink-0">
+        <aside className="hidden md:flex w-[220px] bg-[#fdfdfd] border-r border-[#e5e7eb] flex-col p-6 shrink-0 h-screen sticky top-0">
             <div className="flex items-center gap-2 mb-7 pl-1">
                 <div className="w-[26px] h-[26px] bg-[#1a1a1a] rounded-[7px] flex items-center justify-center">
                     <Zap size={16} className="text-white" />
